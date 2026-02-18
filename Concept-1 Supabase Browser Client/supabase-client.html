@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <title>Supabase Cookie Inspector</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+      body {
+        font-family: monospace;
+        padding: 20px;
+        background: #f4f4f4;
+      }
+      .box {
+        background: white;
+        padding: 15px;
+        border: 1px solid #ddd;
+        margin-bottom: 10px;
+        word-break: break-all;
+      }
+      button {
+        padding: 10px;
+        cursor: pointer;
+        background: #3ecf8e;
+        border: none;
+        color: white;
+        font-weight: bold;
+      }
+      pre {
+        white-space: pre-wrap;
+      }
+    </style>
+  </head>
+  <body>
+    <h2>1. Raw Browser Cookies (`document.cookie`)</h2>
+    <div class="box" id="cookie-display">No cookies found.</div>
+
+    <h2>2. Supabase User Object (`getUser()`)</h2>
+    <div class="box"><pre id="user-display">Not logged in.</pre></div>
+
+    <button onclick="signInWithGoogle()">Sign in with Google</button>
+    <button onclick="refreshMySession()">Refresh Session</button>
+    <button onclick="logout()">Logout</button>
+
+    <script>
+      const SUPABASE_URL = "https://imeoxvgjwrflabpdrwqy.supabase.co";
+      const SUPABASE_PUBLISHABLE_KEY =
+        "sb_publishable_4eQ3FJ6tujrmEors6odkcA_O7DmiDoe";
+
+      const supabaseClient = supabase.createClient(
+        SUPABASE_URL,
+        SUPABASE_PUBLISHABLE_KEY,
+      );
+
+      async function updateUI() {
+        document.getElementById("cookie-display").innerText =
+          document.cookie || "Empty";
+        const {
+          data: { user },
+          error,
+        } = await supabaseClient.auth.getUser();
+        document.getElementById("user-display").innerText = JSON.stringify(
+          user || error || "No User",
+          null,
+          2,
+        );
+      }
+
+      async function signInWithGoogle() {
+        await supabaseClient.auth.signInWithOAuth({
+          provider: "google",
+          options: { redirectTo: window.location.href },
+        });
+      }
+
+      async function refreshMySession() {
+        await supabaseClient.auth.refreshSession();
+        updateUI();
+      }
+
+      async function logout() {
+        await supabaseClient.auth.signOut();
+        updateUI();
+      }
+
+      updateUI();
+    </script>
+  </body>
+</html>
